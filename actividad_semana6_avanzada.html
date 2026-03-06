@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Validación Asíncrona de Usuario</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:40px;
+}
+
+#mensaje{
+    margin-top:20px;
+    font-weight:bold;
+}
+
+.error{
+    color:red;
+}
+
+.exito{
+    color:green;
+}
+</style>
+
+</head>
+<body>
+
+<h2>Validación Asíncrona de Usuario</h2>
+
+<form id="formulario">
+    <label>Nombre:</label><br>
+    <input type="text" id="nombre"><br><br>
+
+    <label>Edad:</label><br>
+    <input type="number" id="edad"><br><br>
+
+    <button type="submit">Enviar</button>
+</form>
+
+<div id="mensaje"></div>
+
+<script>
+
+const formulario = document.getElementById("formulario");
+const mensaje = document.getElementById("mensaje");
+
+
+
+
+function procesarFormulario(nombre, edad, callback){
+
+    if(nombre === "" || edad === ""){
+        mensaje.textContent = "Error: Todos los campos son obligatorios.";
+        mensaje.className = "error";
+        return;
+    }
+
+    callback(nombre, edad);
+}
+
+
+
+
+function validarEdadAsync(edad){
+
+    return new Promise((resolve, reject)=>{
+
+        setTimeout(()=>{
+
+            if(edad > 0){
+                resolve("Edad válida");
+            }else{
+                reject("Edad inválida");
+            }
+
+        },2000);
+
+    });
+
+}
+
+
+
+
+async function iniciarProceso(nombre, edad){
+
+    try{
+
+        mensaje.textContent = "Validando información...";
+        mensaje.className = "";
+
+        await validarEdadAsync(edad);
+
+        if(edad >= 18){
+            mensaje.textContent = nombre + " es mayor de edad.";
+            mensaje.className = "exito";
+        }else{
+            mensaje.textContent = nombre + " es menor de edad.";
+            mensaje.className = "exito";
+        }
+
+    }
+    catch(error){
+
+        mensaje.textContent = "Error: " + error;
+        mensaje.className = "error";
+
+    }
+
+}
+
+
+
+
+formulario.addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    const nombre = document.getElementById("nombre").value;
+    const edad = parseInt(document.getElementById("edad").value);
+
+    procesarFormulario(nombre, edad, iniciarProceso);
+
+});
+
+</script>
+
+</body>
+</html>
